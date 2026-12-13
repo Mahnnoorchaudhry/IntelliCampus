@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Image, Dimensions, ActivityIndicator } from 're
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import { storage } from '../utils/storage';
-import { BASE_URL } from '../config/api.config';
+import { API_BASE_URL as BASE_URL } from '../services/api';
 
 const { width, height } = Dimensions.get('window');
 const loginBackground = require('../../assets/images/bg.jpg'); // Import the background image
