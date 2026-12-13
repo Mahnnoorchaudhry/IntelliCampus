@@ -12,12 +12,16 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { teacherAPI } from '../../services/api';
+import { teacherAPI, aiAPI } from '../../services/api';
+import { RiskBadge, AttendanceBadge, InsightDetails } from '../../components/AIInsight';
 
 const ClassStudentsScreen = ({ route, navigation }) => {
   const { classId, className } = route.params;
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [insights, setInsights] = useState({}); // AI risk insight by student _id
+  const [aiSummary, setAiSummary] = useState(null);
+  const [expandedId, setExpandedId] = useState(null);
 
   useEffect(() => {
     fetchStudentsInClass();
@@ -47,11 +51,25 @@ const ClassStudentsScreen = ({ route, navigation }) => {
         console.log('Students in class:', classStudents);
         setStudents(classStudents);
       }
+      fetchInsights();
     } catch (error) {
       console.error('Error fetching students in class:', error);
       Alert.alert('Error', 'Failed to load students in this class.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  // AI risk prediction for this class (does not block the student list)
+  const fetchInsights = async () => {
+    try {
+      const response = await aiAPI.getClassInsights(classId);
+      const byId = {};
+      response.data.students.forEach((i) => { byId[i.student._id] = i; });
+      setInsights(byId);
+      setAiSummary(response.data.summary);
+    } catch (error) {
+      console.log('AI insights unavailable:', error.response?.data?.message || error.message);
     }
   };
 
@@ -65,8 +83,15 @@ const ClassStudentsScreen = ({ route, navigation }) => {
       .substring(0, 2);
   };
 
-  const renderStudentItem = ({ item: student }) => (
-    <View style={styles.studentCard}>
+  const renderStudentItem = ({ item: student }) => {
+    const insight = insights[student._id];
+    const expanded = expandedId === student._id;
+    return (
+    <TouchableOpacity
+      style={styles.studentCard}
+      activeOpacity={0.8}
+      onPress={() => setExpandedId(expanded ? null : student._id)}
+    >
       <View style={styles.studentHeader}>
         <View style={styles.avatarContainer}>
           {student.profilePicture ? (
@@ -89,6 +114,12 @@ const ClassStudentsScreen = ({ route, navigation }) => {
           <Text style={styles.studentId}>
             ID: {student.studentId || 'Not assigned'}
           </Text>
+          {insight && (
+            <View style={styles.aiBadges}>
+              <RiskBadge level={insight.risk.level} score={insight.risk.score} compact />
+              <AttendanceBadge level={insight.attendance.level} />
+            </View>
+          )}
         </View>
 
         <View style={styles.statusContainer}>
@@ -120,8 +151,14 @@ const ClassStudentsScreen = ({ route, navigation }) => {
           </View>
         </View>
       )}
-    </View>
-  );
+
+      {insight && expanded && <InsightDetails insight={insight} />}
+      {insight && !expanded && (
+        <Text style={styles.tapHint}>Tap to see why</Text>
+      )}
+    </TouchableOpacity>
+    );
+  };
 
   const renderEmptyState = () => (
     <View style={styles.emptyContainer}>
@@ -164,6 +201,12 @@ const ClassStudentsScreen = ({ route, navigation }) => {
           <Text style={styles.studentCount}>
             {students.length} student{students.length !== 1 ? 's' : ''} enrolled
           </Text>
+          {aiSummary && (
+            <Text style={styles.aiSummary}>
+              AI risk: {aiSummary.high} high · {aiSummary.medium} medium · {aiSummary.low} low
+              {aiSummary.chronicAbsentees ? ` · ${aiSummary.chronicAbsentees} chronic absence` : ''}
+            </Text>
+          )}
         </View>
 
         {students.length === 0 ? (
@@ -331,6 +374,23 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#FFFFFF',
     marginLeft: 4,
+  },
+  aiBadges: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  tapHint: {
+    marginTop: 8,
+    fontSize: 11,
+    color: '#4A90E2',
+    textAlign: 'right',
+  },
+  aiSummary: {
+    fontSize: 13,
+    color: '#34495E',
+    marginLeft: 36,
+    marginTop: 6,
+    fontWeight: '600',
   },
   subjectsSection: {
     marginTop: 12,

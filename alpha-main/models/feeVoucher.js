@@ -35,6 +35,22 @@ const feeVoucherSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  // AI (OCR) reading of the voucher image. Advisory only: the admin verifies it.
+  ocr: {
+    status: { type: String, enum: ['pending', 'completed', 'failed', 'skipped'], default: 'pending' },
+    isFeeVoucher: Boolean,
+    transactionId: String,
+    transactionDate: Date,
+    amount: Number,
+    currency: String,
+    bankName: String,
+    payerName: String,
+    confidence: { type: String, enum: ['high', 'medium', 'low'] },
+    notes: String,
+    model: String,
+    error: String,
+    processedAt: Date,
+  },
 });
 
 module.exports = mongoose.model('FeeVoucher', feeVoucherSchema);

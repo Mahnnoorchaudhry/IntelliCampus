@@ -11,7 +11,61 @@ import {
   Modal,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { adminAPI } from '../../services/api';
+import { adminAPI, aiAPI } from '../../services/api';
+
+const CONFIDENCE_COLORS = { high: '#1E8449', medium: '#B9770E', low: '#C0392B' };
+
+// What the AI (OCR) read from the voucher image. The admin still checks it.
+const OcrPanel = ({ voucher, onRescan, rescanning }) => {
+  const ocr = voucher.ocr;
+  const formatDate = (d) => (d ? new Date(d).toLocaleDateString() : 'Not found');
+  const formatAmount = (o) =>
+    o.amount !== null && o.amount !== undefined
+      ? `${o.currency ? o.currency + ' ' : ''}${Number(o.amount).toLocaleString()}`
+      : 'Not found';
+
+  let body;
+  if (!ocr || ocr.status === 'pending') {
+    body = <Text style={styles.ocrMuted}>AI is still reading this voucher. Go back and open this page again in a moment.</Text>;
+  } else if (ocr.status !== 'completed') {
+    body = <Text style={styles.ocrError}>AI could not read this voucher{ocr.error ? `: ${ocr.error}` : ''}</Text>;
+  } else {
+    body = (
+      <>
+        {ocr.isFeeVoucher === false && (
+          <Text style={styles.ocrError}>This image does not look like a payment receipt.</Text>
+        )}
+        <Text style={styles.ocrRow}><Text style={styles.ocrLabel}>Transaction ID: </Text>{ocr.transactionId || 'Not found'}</Text>
+        <Text style={styles.ocrRow}><Text style={styles.ocrLabel}>Date: </Text>{formatDate(ocr.transactionDate)}</Text>
+        <Text style={styles.ocrRow}><Text style={styles.ocrLabel}>Amount: </Text>{formatAmount(ocr)}</Text>
+        {ocr.bankName ? <Text style={styles.ocrRow}><Text style={styles.ocrLabel}>Bank: </Text>{ocr.bankName}</Text> : null}
+        {ocr.payerName ? <Text style={styles.ocrRow}><Text style={styles.ocrLabel}>Name on receipt: </Text>{ocr.payerName}</Text> : null}
+        <Text style={[styles.ocrConfidence, { color: CONFIDENCE_COLORS[ocr.confidence] || '#7F8C8D' }]}>
+          Confidence: {ocr.confidence || 'unknown'}
+        </Text>
+        {ocr.notes ? <Text style={styles.ocrMuted}>{ocr.notes}</Text> : null}
+      </>
+    );
+  }
+
+  return (
+    <View style={styles.ocrPanel}>
+      <View style={styles.ocrHeader}>
+        <Ionicons name="scan" size={16} color="#4A90E2" />
+        <Text style={styles.ocrTitle}>AI reading</Text>
+        <TouchableOpacity style={styles.rescanButton} onPress={() => onRescan(voucher._id)} disabled={rescanning}>
+          {rescanning ? (
+            <ActivityIndicator size="small" color="#4A90E2" />
+          ) : (
+            <Text style={styles.rescanText}>Scan again</Text>
+          )}
+        </TouchableOpacity>
+      </View>
+      {body}
+      <Text style={styles.ocrDisclaimer}>Check these details against the image before approving.</Text>
+    </View>
+  );
+};
 
 const FeeVoucherDetailPage = ({ route, navigation }) => {
   const { specialStudentId } = route.params;
@@ -20,6 +74,7 @@ const FeeVoucherDetailPage = ({ route, navigation }) => {
   const [feeVouchers, setFeeVouchers] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [rescanningId, setRescanningId] = useState(null);
 
   useEffect(() => {
     fetchFeeVouchersDetail();
@@ -36,6 +91,18 @@ const FeeVoucherDetailPage = ({ route, navigation }) => {
       Alert.alert('Error', 'Failed to load fee voucher details.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const rescanVoucher = async (voucherId) => {
+    setRescanningId(voucherId);
+    try {
+      const response = await aiAPI.rescanVoucher(voucherId);
+      setFeeVouchers((prev) => prev.map((v) => (v._id === voucherId ? { ...v, ocr: response.data.ocr } : v)));
+    } catch (error) {
+      Alert.alert('Error', error.response?.data?.message || 'Could not scan the voucher.');
+    } finally {
+      setRescanningId(null);
     }
   };
 
@@ -98,11 +165,14 @@ const FeeVoucherDetailPage = ({ route, navigation }) => {
         ) : (
           <View style={styles.voucherGrid}>
             {feeVouchers.map((voucher) => (
-              <TouchableOpacity key={voucher._id} style={styles.voucherItem} onPress={() => openImageModal(voucher.imageUrl)}>
-                <Image source={{ uri: voucher.imageUrl }} style={styles.voucherImage} />
-                <Text style={styles.voucherId}>Voucher ID: {voucher.newId}</Text>
-                <Text style={styles.voucherDate}>Uploaded: {new Date(voucher.uploadedAt).toLocaleDateString()}</Text>
-              </TouchableOpacity>
+              <View key={voucher._id} style={styles.voucherItem}>
+                <TouchableOpacity style={styles.voucherImageWrap} onPress={() => openImageModal(voucher.imageUrl)}>
+                  <Image source={{ uri: voucher.imageUrl }} style={styles.voucherImage} />
+                  <Text style={styles.voucherId}>Voucher ID: {voucher.newId}</Text>
+                  <Text style={styles.voucherDate}>Uploaded: {new Date(voucher.uploadedAt).toLocaleDateString()}</Text>
+                </TouchableOpacity>
+                <OcrPanel voucher={voucher} onRescan={rescanVoucher} rescanning={rescanningId === voucher._id} />
+              </View>
             ))}
           </View>
         )}
@@ -227,21 +297,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   voucherItem: {
-    width: '48%', // Two items per row with some space
+    width: '100%', // full width so the AI reading fits beside each voucher
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     padding: 10,
     marginBottom: 15,
-    alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 3.84,
     elevation: 3,
   },
+  voucherImageWrap: {
+    alignItems: 'center',
+  },
   voucherImage: {
     width: '100%',
-    height: 120,
+    height: 180,
     borderRadius: 8,
     marginBottom: 10,
     resizeMode: 'cover',
@@ -255,6 +327,70 @@ const styles = StyleSheet.create({
   voucherDate: {
     fontSize: 12,
     color: '#7F8C8D',
+  },
+  ocrPanel: {
+    marginTop: 10,
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: '#F4F8FD',
+    borderWidth: 1,
+    borderColor: '#D6E6F7',
+  },
+  ocrHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  ocrTitle: {
+    flex: 1,
+    marginLeft: 6,
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#2C3E50',
+  },
+  rescanButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#4A90E2',
+    minWidth: 80,
+    alignItems: 'center',
+  },
+  rescanText: {
+    fontSize: 12,
+    color: '#4A90E2',
+    fontWeight: '600',
+  },
+  ocrRow: {
+    fontSize: 13,
+    color: '#2C3E50',
+    marginBottom: 3,
+  },
+  ocrLabel: {
+    fontWeight: 'bold',
+    color: '#566573',
+  },
+  ocrConfidence: {
+    marginTop: 4,
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  ocrMuted: {
+    fontSize: 12,
+    color: '#7F8C8D',
+    marginTop: 4,
+  },
+  ocrError: {
+    fontSize: 13,
+    color: '#C0392B',
+    marginBottom: 4,
+  },
+  ocrDisclaimer: {
+    marginTop: 8,
+    fontSize: 11,
+    color: '#95A5A6',
+    fontStyle: 'italic',
   },
   modalContainer: {
     flex: 1,

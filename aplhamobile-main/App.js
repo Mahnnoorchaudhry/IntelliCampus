@@ -58,6 +58,7 @@ import AssignmentDetailScreen from './src/screens/student/AssignmentDetailScreen
 
 // Attendance screens
 import MainAttendanceScreen from './src/screens/admin/MainAttendanceScreen';
+import AIInsightsScreen from './src/screens/admin/AIInsightsScreen';
 import StudentAttendanceScreen from './src/screens/admin/StudentAttendanceScreen';
 import TeacherAttendanceScreen from './src/screens/admin/TeacherAttendanceScreen';
 import AttendanceRecordScreen from './src/screens/admin/AttendanceRecordScreen';
@@ -146,6 +147,7 @@ export default function App() {
           
           {/* Attendance screens */}
           <Stack.Screen name="MainAttendance" component={MainAttendanceScreen} />
+          <Stack.Screen name="AIInsights" component={AIInsightsScreen} />
           <Stack.Screen name="StudentAttendance" component={StudentAttendanceScreen} />
           <Stack.Screen name="TeacherAttendance" component={TeacherAttendanceScreen} />
           <Stack.Screen name="AttendanceRecord" component={AttendanceRecordScreen} />

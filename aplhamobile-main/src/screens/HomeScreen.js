@@ -708,6 +708,22 @@ const HomeScreen = ({ navigation }) => {
 
         <TouchableOpacity 
           style={styles.menuItem}
+          onPress={() => navigation.navigate('AIInsights')}
+        >
+          <View style={styles.menuItemContent}>
+            <View style={styles.menuIconContainer}>
+              <Ionicons name="analytics" size={24} color="#8E44AD" />
+            </View>
+            <View style={styles.menuTextContainer}>
+              <Text style={styles.menuItemTitle}>AI Insights</Text>
+              <Text style={styles.menuItemSubtitle}>At-risk students and attendance patterns</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#BDC3C7" />
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity 
+          style={styles.menuItem}
           onPress={() => navigation.navigate('SystemDetail')}
         >
           <View style={styles.menuItemContent}>

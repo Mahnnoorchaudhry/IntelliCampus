@@ -348,6 +348,15 @@ export const attendanceAPI = {
   getMyStudentAttendanceRecord: (month) => api.get(`/attendance/student/my-record/${month}`),
 };
 
+// AI features: academic risk prediction, attendance patterns, fee voucher OCR
+export const aiAPI = {
+  getStatus: () => api.get('/ai/status'),
+  getStudentRisk: (studentId) => api.get(`/ai/student-risk/${studentId}`),
+  getClassInsights: (classId) => api.get(`/ai/class-insights/${classId}`),
+  getAttendanceAlerts: (classId) => api.get('/ai/attendance-alerts', { params: classId ? { classId } : {} }),
+  rescanVoucher: (voucherId) => api.post(`/ai/vouchers/${voucherId}/ocr`),
+};
+
 export const passwordResetAPI = {
   // Request password reset
   forgotPassword: (email) => api.post('/password-reset/forgot-password', { email }),

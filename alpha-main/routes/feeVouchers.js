@@ -5,6 +5,7 @@ const Class = require("../models/class");
 const cloudinary = require('cloudinary').v2;
 const multer = require('multer');
 const { authenticateStudent, authenticateAdmin } = require('../middleware/auth');
+const { extractVoucherDetails } = require('../services/voucherOcr');
 
 // Import the generateSpecialStudentId function
 function generateSpecialStudentId(name, className, rollNumber) {
@@ -104,6 +105,13 @@ router.post("/upload", authenticateStudent, upload.single('image'), async (req, 
     await feeVoucher.save();
 
     res.status(201).json({ message: "Fee voucher uploaded successfully", feeVoucher });
+
+    // AI OCR runs after the reply so the student isn't kept waiting.
+    const imageBuffer = req.file.buffer;
+    const imageType = req.file.mimetype;
+    extractVoucherDetails({ buffer: imageBuffer, mimeType: imageType })
+      .then((ocr) => FeeVoucher.updateOne({ _id: feeVoucher._id }, { $set: { ocr } }))
+      .catch((err) => console.error("Voucher OCR could not be saved:", err.message));
   } catch (error) {
     console.error("Error uploading fee voucher:", error);
     res.status(500).json({ message: error.message });

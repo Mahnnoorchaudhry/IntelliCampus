@@ -25,6 +25,7 @@ const postRoutes = require("./routes/posts.js");
 const assignmentRoutes = require("./routes/assignments.js");
 const attendanceRoutes = require("./routes/attendance.js");
 const passwordResetRoutes = require("./routes/passwordReset.js");
+const aiRoutes = require("./routes/ai.js");
 
 const socketService = require("./services/socketService.js");
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
@@ -111,6 +112,7 @@ app.use("/api/posts", postRoutes);
 app.use("/api/assignments", assignmentRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/password-reset", passwordResetRoutes);
+app.use("/api/ai", aiRoutes);
 
 
 // Public app configuration endpoint (no authentication required)
