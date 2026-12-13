@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import {
   View,
   Text,
@@ -10,12 +10,9 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 
-const APP_NAME = "SSC";
+const APP_NAME = "IntelliCampus";
 const APP_VERSION = "1.0.0";
-const DEVELOPER_NAME = "Hussnain Ahmad";
-const DEVELOPER_PORTFOLIO = "https://hussnainahmad.vercel.app/";
-const DEVELOPER_WHATSAPP =
-  "https://wa.me/923301039076?text=Hello%2C%20I%20am%20the%20owner%20of%20SSC%2C%20the%20app%20you%20developed%2C%20and%20I%20need%20urgent%20help%21";
+const ORIGINAL_AUTHOR = "Hussnain Ahmad";
 const BACKEND_DEPLOYMENT = "https://backend-production-5b1ffc46.up.railway.app/";
 
 const SystemDetailScreen = ({ navigation }) => {
@@ -44,7 +41,7 @@ const SystemDetailScreen = ({ navigation }) => {
           <View style={styles.appHeader}>
             <View style={styles.appInfo}>
               <Text style={styles.appName}>{APP_NAME}</Text>
-              <Text style={styles.appDesc}>Superior Science College</Text>
+              <Text style={styles.appDesc}>AI-enhanced Education Management System</Text>
             </View>
             <View style={styles.versionBadge}>
               <Text style={styles.versionText}>v{APP_VERSION}</Text>
@@ -66,34 +63,17 @@ const SystemDetailScreen = ({ navigation }) => {
 
         {/* Developer Section */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Developer Information</Text>
+          <Text style={styles.sectionTitle}>About</Text>
           <View style={styles.divider} />
 
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Name</Text>
-            <Text style={styles.detailValue}>{DEVELOPER_NAME}</Text>
+            <Text style={styles.detailLabel}>Project</Text>
+            <Text style={styles.detailValue}>IntelliCampus</Text>
           </View>
 
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Portfolio</Text>
-            <TouchableOpacity
-              onPress={() => Linking.openURL(DEVELOPER_PORTFOLIO)}
-            >
-              <Text style={styles.linkText} numberOfLines={1}>
-                Visit Website
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Urgent Contact</Text>
-            <TouchableOpacity
-              style={styles.ctaButton}
-              onPress={() => Linking.openURL(DEVELOPER_WHATSAPP)}
-            >
-              <Ionicons name="logo-whatsapp" size={20} color="#FFF" />
-              <Text style={styles.ctaText}></Text>
-            </TouchableOpacity>
+            <Text style={styles.detailLabel}>Based on code by</Text>
+            <Text style={styles.detailValue}>{ORIGINAL_AUTHOR}</Text>
           </View>
         </View>
 

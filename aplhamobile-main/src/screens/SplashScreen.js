@@ -12,7 +12,7 @@ const signupBackground = require('../../assets/images/bg3.jpg'); // Import the n
 
 const SplashScreen = ({ navigation }) => {
   const [appConfig, setAppConfig] = useState({
-    collegeName: 'Alpha Education',
+    collegeName: 'IntelliCampus',
     logoUrl: ''
   });
 

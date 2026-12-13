@@ -101,14 +101,14 @@ router.post('/forgot-password', async (req, res) => {
     const emailContent = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <div style="background: #4A90E2; color: white; padding: 20px; text-align: center;">
-          <h1>Superior Science College</h1>
+          <h1>IntelliCampus</h1>
           <h2>Password Reset Request</h2>
         </div>
         
         <div style="padding: 20px; background: #f9f9f9;">
           <p>Hello <strong>${user.fullname}</strong>,</p>
           
-          <p>You requested a password reset for your Superior account.</p>
+          <p>You requested a password reset for your IntelliCampus account.</p>
           
           <div style="background: white; padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #4A90E2;">
             <p><strong>Reset Token:</strong></p>
@@ -119,7 +119,7 @@ router.post('/forgot-password', async (req, res) => {
           
           <p><strong>Instructions:</strong></p>
           <ol>
-            <li>Open the Superior Science College mobile app</li>
+            <li>Open the IntelliCampus mobile app</li>
             <li>Go to the password reset screen</li>
             <li>Enter the token above</li>
             <li>Set your new password</li>
@@ -137,7 +137,7 @@ router.post('/forgot-password', async (req, res) => {
         </div>
         
         <div style="background: #333; color: white; padding: 15px; text-align: center; font-size: 12px;">
-          <p>This is an automated message from Superior Science College System</p>
+          <p>This is an automated message from IntelliCampus</p>
         </div>
       </div>
     `;
@@ -146,7 +146,7 @@ router.post('/forgot-password', async (req, res) => {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
-      subject: 'Superior Science College - Password Reset Request',
+      subject: 'IntelliCampus - Password Reset Request',
       html: emailContent
     };
     

@@ -16,7 +16,7 @@ const { width, height } = Dimensions.get('window');
 
 const UnverifiedScreen = ({ navigation }) => {
   const [appConfig, setAppConfig] = useState({
-    collegeName: 'Alpha Education',
+    collegeName: 'IntelliCampus',
     logoUrl: ''
   });
 

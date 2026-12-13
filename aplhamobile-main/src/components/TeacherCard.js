@@ -14,7 +14,7 @@ const TeacherCard = ({ item, onRefresh, handleVerifyTeacher, handleDeleteTeacher
     <View style={styles.teacherCard}>
       {/* Institute Header with Gradient */}
       <View style={styles.cardHeader}>
-        <Text style={styles.instituteName}>Superior Science College</Text>
+        <Text style={styles.instituteName}>IntelliCampus</Text>
         <View style={styles.verifiedBadgeContainer}>
           <VerifiedBadge isVerified={item.isVerified} showText={false} />
         </View>

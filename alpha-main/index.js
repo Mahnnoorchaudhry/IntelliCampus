@@ -84,7 +84,7 @@ const uploadAnnouncement = multer({ storage: announcementStorage });
 app.get("/", (req, res) => {
   res.json({ 
     status: "ok", 
-    message: "Alpha Education API is running",
+    message: "IntelliCampus API is running",
     timestamp: new Date().toISOString()
   });
 });
@@ -132,7 +132,7 @@ app.get("/api/app-config", async (req, res) => {
     res.status(200).json({ 
       success: true,
       config: {
-        collegeName: 'Alpha Education',
+        collegeName: 'IntelliCampus',
         logoUrl: '',
         phoneNumber: ''
       }

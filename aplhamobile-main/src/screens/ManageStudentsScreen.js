@@ -171,7 +171,7 @@ const ManageStudentsScreen = ({ navigation }) => {
     <View style={styles.studentCard}>
       {/* Institute Header with Gradient */}
       <View style={styles.cardHeader}>
-        <Text style={styles.instituteName}>Superior Science College</Text>
+        <Text style={styles.instituteName}>IntelliCampus</Text>
         <View style={styles.verifiedBadgeContainer}>
           <VerifiedBadge isVerified={student.isVerified} showText={false} />
         </View>

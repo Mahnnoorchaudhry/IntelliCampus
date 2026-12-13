@@ -41,3 +41,7 @@ yarn-error.*
 
 # env files
 .env
+
+# generated native projects (npx expo prebuild)
+/android
+/ios

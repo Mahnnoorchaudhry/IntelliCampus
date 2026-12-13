@@ -1767,7 +1767,7 @@ router.post("/app-config/reset", async (req, res) => {
     
     // Reset to default values
     const resetData = {
-      collegeName: 'Alpha Education',
+      collegeName: 'IntelliCampus',
       logoUrl: '',
       logoPublicId: ''
     };

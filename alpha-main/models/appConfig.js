@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const appConfigSchema = new mongoose.Schema({
   collegeName: {
     type: String,
-    default: 'Alpha Education',
+    default: 'IntelliCampus',
     required: true,
     trim: true,
     maxlength: 100
