@@ -16,7 +16,7 @@ const DEVELOPER_NAME = "Hussnain Ahmad";
 const DEVELOPER_PORTFOLIO = "https://hussnainahmad.vercel.app/";
 const DEVELOPER_WHATSAPP =
   "https://wa.me/923301039076?text=Hello%2C%20I%20am%20the%20owner%20of%20SSC%2C%20the%20app%20you%20developed%2C%20and%20I%20need%20urgent%20help%21";
-const BACKEND_DEPLOYMENT = "https://superior.up.railway.app/";
+const BACKEND_DEPLOYMENT = "https://backend-production-5b1ffc46.up.railway.app/";
 
 const SystemDetailScreen = ({ navigation }) => {
   return (
